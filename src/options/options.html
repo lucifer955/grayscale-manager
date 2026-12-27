@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grayscale Manager settings</title>
+  <link rel="icon" href="../icons/icon-48.svg" />
+  <link rel="stylesheet" href="options.css" />
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div>
+        <h1 id="title"></h1>
+        <p>Time in the last 7 days. It stays in this browser. <button id="clearHistory" type="button" class="remove">Clear history</button></p>
+      </div>
+      <div id="week" class="week" role="img"></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p id="lockNotice" class="notice" role="status" hidden></p>
+    <p id="error" class="error" role="alert"></p>
+
+    <section>
+      <h2>Gray sites</h2>
+      <table>
+        <thead><tr><th scope="col">Site</th><th scope="col">Dark page</th><th scope="col">Last 7 days</th><th scope="col"><span class="sr">Remove</span></th></tr></thead>
+        <tbody id="sites"></tbody>
+      </table>
+      <p id="empty" class="muted" hidden>No sites yet. Add one below, or open a site and use the toolbar button.</p>
+      <div class="add">
+        <div id="presets" class="presets"></div>
+        <form id="addForm">
+          <input id="address" type="text" aria-label="Site address" placeholder="Another site, like example.com" autocomplete="off" />
+          <button type="submit" class="primary">Add</button>
+        </form>
+      </div>
+      <fieldset data-locks>
+        <div class="line"><label for="dimBright"><strong>Dim bright pages</strong><br /><span class="muted">Lowers gray sites to 85% brightness where Dark page is off. Dark pages already dim their pictures.</span></label><input id="dimBright" type="checkbox" role="switch" /></div>
+        <div class="line"><label for="blur"><strong>Blur pictures</strong><br /><span class="muted">Makes photos and videos on gray sites less tempting.</span></label>
+          <select id="blur"><option value="0">Off</option><option value="4">Light</option><option value="8">Medium</option><option value="16">Strong</option></select></div>
+      </fieldset>
+    </section>
+
+    <div class="columns">
+      <section>
+        <h2>Colour breaks</h2>
+        <p id="colourLeft" class="muted"></p>
+        <fieldset data-locks>
+          <div class="line"><label for="breakMinutes">Length</label>
+            <select id="breakMinutes"><option value="3">3 min</option><option value="5">5 min</option><option value="10">10 min</option></select></div>
+          <div class="line"><label for="breaksPerDay">Breaks a day</label>
+            <select id="breaksPerDay"><option>1</option><option>2</option><option>3</option><option>5</option></select></div>
+          <div class="line"><label for="breakWait">Wait 10 seconds first</label><input id="breakWait" type="checkbox" role="switch" /></div>
+          <div class="line"><label for="breakReason">Ask for a reason</label><input id="breakReason" type="checkbox" role="switch" /></div>
+        </fieldset>
+      </section>
+      <section>
+        <h2>Pause screen</h2>
+        <fieldset data-locks>
+          <p class="muted">Stops you before a gray site opens and shows your visits so far.</p>
+          <div class="line"><label for="pauseEnabled">Show the pause screen</label><input id="pauseEnabled" type="checkbox" role="switch" /></div>
+          <div class="line"><label for="pauseFromVisit">Starting at visit</label>
+            <select id="pauseFromVisit"><option>3</option><option>5</option><option>8</option><option>12</option></select></div>
+        </fieldset>
+      </section>
+      <section>
+        <h2>Focus lock</h2>
+        <fieldset data-locks>
+          <p class="muted">Closes colour breaks and these settings until the time is up. You can still add sites.</p>
+          <div class="line"><label for="lockMinutes">Lock for</label>
+            <select id="lockMinutes"><option value="30">30 min</option><option value="60">1 hour</option><option value="120">2 hours</option><option value="240">4 hours</option><option value="480">8 hours</option><option value="1440">24 hours</option></select></div>
+          <button id="lock" type="button" class="primary wide">Lock it gray</button>
+        </fieldset>
+      </section>
+    </div>
+  </main>
+
+  <div id="pending" class="pending" role="region" aria-label="Waiting change" hidden>
+    <div class="wrap">
+      <div><strong id="pendingTitle"></strong><br /><span id="pendingText"></span></div>
+      <div class="choices"><button id="cancelChange" type="button" class="keep">Keep it as it is</button><button id="confirmChange" type="button" class="go"></button></div>
+    </div>
+  </div>
+
+  <script src="../lib/state.js"></script>
+  <script src="../lib/sites.js"></script>
+  <script src="../lib/history.js"></script>
+  <script src="../lib/format.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Grayscale Manager</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header>
+    <div id="siteName" class="site"></div>
+    <button id="settings" type="button" class="link">Settings</button>
+  </header>
+
+  <main id="view-gray" hidden>
+    <h1>Gray today</h1>
+    <div id="grayBars" class="bars" role="img"></div>
+    <div class="facts"><strong id="grayLeft"></strong><span id="todayHere" class="muted"></span></div>
+    <div class="group">
+      <div id="levelLabel" class="label">How gray</div>
+      <div id="levels" class="levels" role="group" aria-labelledby="levelLabel">
+        <button type="button">Soft</button>
+        <button type="button">Half</button>
+        <button type="button">Most</button>
+        <button type="button">Full</button>
+      </div>
+    </div>
+    <label class="check">
+      <span><span class="label">Dark page</span><br /><span class="muted">White text on black, dimmer pictures</span></span>
+      <input id="dark" type="checkbox" role="switch" />
+    </label>
+    <div id="levelChange" class="change" hidden>
+      <strong id="levelTitle"></strong>
+      <button id="keepLevel" type="button" class="keep"></button>
+      <button id="confirmLevel" type="button" class="less"></button>
+    </div>
+    <div id="grayActions" class="actions">
+      <button id="askBreak" type="button" class="primary"></button>
+      <div class="lockrow">
+        <label for="lockMinutes"><span class="label">Focus lock</span><br /><span class="muted">No colour breaks</span></label>
+        <select id="lockMinutes">
+          <option value="30">30 min</option>
+          <option value="60">1 hour</option>
+          <option value="120">2 hours</option>
+          <option value="240">4 hours</option>
+          <option value="480">8 hours</option>
+          <option value="1440">24 hours</option>
+        </select>
+        <button id="lock" type="button" class="outline">Lock</button>
+      </div>
+    </div>
+  </main>
+
+  <main id="view-ask" hidden>
+    <h1>What do you need colour for?</h1>
+    <label id="reasonField" class="field">Your reason
+      <input id="reason" type="text" autocomplete="off" />
+    </label>
+    <div class="wait"><div id="waitCount" class="count"></div><div id="waitText" class="muted" aria-live="polite"></div></div>
+    <div class="actions">
+      <button id="stayGray" type="button" class="primary">Stay gray</button>
+      <button id="startBreak" type="button" class="go" disabled>Start the break</button>
+    </div>
+  </main>
+
+  <main id="view-colour" hidden>
+    <h1 class="small">Colour is on for</h1>
+    <div id="clock" class="clock" role="timer"></div>
+    <div id="colourBars" class="bars" role="img"></div>
+    <div><strong id="colourLeft"></strong><br />It turns gray by itself when the time runs out.</div>
+    <div class="actions"><button id="endBreak" type="button" class="primary">Go gray now</button></div>
+  </main>
+
+  <main id="view-new" hidden>
+    <h1>This site is in full colour</h1>
+    <div class="preview" aria-hidden="true"><div><svg aria-hidden="true" viewBox="0 0 320 132" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" style="display: block"><rect width="320" height="132" fill="#1fa3d8"></rect><path d="M0 0h320v26H0z" fill="#e6372e"></path><path d="M32 0h32v36a16 10 0 0 1-32 0zM96 0h32v36a16 10 0 0 1-32 0zM160 0h32v36a16 10 0 0 1-32 0zM224 0h32v36a16 10 0 0 1-32 0zM288 0h32v36a16 10 0 0 1-32 0z" fill="#fff3d6"></path><g fill="#ff8a00"><circle cx="24" cy="92" r="20"></circle><circle cx="60" cy="92" r="20"></circle><circle cx="42" cy="68" r="20"></circle><circle cx="240" cy="92" r="20"></circle><circle cx="276" cy="92" r="20"></circle><circle cx="258" cy="68" r="20"></circle></g><g fill="#7ac42b"><circle cx="112" cy="92" r="20"></circle><circle cx="148" cy="92" r="20"></circle><circle cx="130" cy="68" r="20"></circle></g><g fill="#e8264f"><circle cx="186" cy="94" r="17"></circle><circle cx="206" cy="80" r="17"></circle></g><path d="M0 102h320v30H0z" fill="#8a4b20"></path><path d="M0 102h320v6H0z" fill="#b86a33"></path></svg></div><div class="half"><svg aria-hidden="true" viewBox="0 0 320 132" preserveAspectRatio="xMidYMid slice" width="100%" height="100%" style="display: block"><rect width="320" height="132" fill="#1fa3d8"></rect><path d="M0 0h320v26H0z" fill="#e6372e"></path><path d="M32 0h32v36a16 10 0 0 1-32 0zM96 0h32v36a16 10 0 0 1-32 0zM160 0h32v36a16 10 0 0 1-32 0zM224 0h32v36a16 10 0 0 1-32 0zM288 0h32v36a16 10 0 0 1-32 0z" fill="#fff3d6"></path><g fill="#ff8a00"><circle cx="24" cy="92" r="20"></circle><circle cx="60" cy="92" r="20"></circle><circle cx="42" cy="68" r="20"></circle><circle cx="240" cy="92" r="20"></circle><circle cx="276" cy="92" r="20"></circle><circle cx="258" cy="68" r="20"></circle></g><g fill="#7ac42b"><circle cx="112" cy="92" r="20"></circle><circle cx="148" cy="92" r="20"></circle><circle cx="130" cy="68" r="20"></circle></g><g fill="#e8264f"><circle cx="186" cy="94" r="17"></circle><circle cx="206" cy="80" r="17"></circle></g><path d="M0 102h320v30H0z" fill="#8a4b20"></path><path d="M0 102h320v6H0z" fill="#b86a33"></path></svg></div></div>
+    <fieldset id="scope">
+      <legend class="label">What should turn gray?</legend>
+      <label class="radio"><input type="radio" name="scope" value="host" checked /><span id="scopeHost"></span></label>
+      <label class="radio" id="scopePathRow"><input type="radio" name="scope" value="path" /><span id="scopePath"></span></label>
+    </fieldset>
+    <div class="actions"><button id="addSite" type="button" class="primary">Make it gray</button></div>
+  </main>
+
+  <main id="view-locked" hidden>
+    <h1 id="lockTitle"></h1>
+    <div class="lockbar"><div id="lockFill"></div><span id="lockLeft"></span></div>
+    <div id="lockText"></div>
+    <div class="actions"><button id="unlock" type="button" class="outline"></button></div>
+  </main>
+
+  <main id="view-none" hidden>
+    <h1>Nothing to change here</h1>
+    <div>This page belongs to the browser. Open a website to turn it gray.</div>
+  </main>
+
+  <div id="error" class="error" role="alert"></div>
+
+  <script src="../lib/state.js"></script>
+  <script src="../lib/sites.js"></script>
+  <script src="../lib/history.js"></script>
+  <script src="../lib/format.js"></script>
+  <script src="../lib/colour-bars.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
