@@ -23,6 +23,7 @@ src/                  everything that ships
     main.js           applies the effects and reacts to changes
   popup/  options/  welcome/
 tests/                run with npm test
+docs/                 this file, and the website (index.html, style.css, demo.js, images/)
 store-assets/         images for the store listing and README
 ```
 

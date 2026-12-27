@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Grayscale Manager for Firefox: make distracting sites gray</title>
+  <meta name="description" content="A free Firefox extension that keeps distracting sites gray, with short colour breaks when you need them." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Grayscale Manager for Firefox" />
+  <meta property="og:description" content="Keeps distracting sites gray, with short colour breaks when you need them." />
+  <meta property="og:url" content="https://lucifer955.github.io/grayscale-manager/" />
+  <meta property="og:image" content="https://lucifer955.github.io/grayscale-manager/images/always-gray.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="canonical" href="https://lucifer955.github.io/grayscale-manager/" />
+  <link rel="icon" href="images/icon.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main>
+    <section class="wall">
+      <div class="intro">
+        <div class="brand"><img src="images/icon.svg" alt="" width="28" height="28" />Grayscale Manager <a href="https://github.com/lucifer955/grayscale-manager">GitHub</a></div>
+        <h1>Make distracting sites gray</h1>
+        <p>Colour is part of what makes some sites hard to leave. Pick those sites and they stay gray. They still work, with less to pull you in.</p>
+        <div class="actions">
+          <button type="button" class="button yellow" id="toggle">Make this page gray</button>
+          <a class="button white" href="https://addons.mozilla.org/firefox/addon/site-grayscale-manager/">Get it for Firefox</a>
+        </div>
+      </div>
+      <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 240 130" aria-hidden="true"><rect x="0" y="0" width="240" height="130" fill="#ff9a3d" /><circle cx="186" cy="84" r="26" fill="#ffe08a" /><path d="M0 104l60-30 50 24 60-34 70 40v26H0z" fill="#7d3f98" /><circle cx="88" cy="46" r="32" fill="#e6372e" /><path d="M76 17a16 32 0 0 0 0 58h24a16 32 0 0 0 0-58z" fill="#ffd21f" /><path d="M66 68h44l-14 18H80z" fill="#e6372e" /><rect x="80" y="90" width="16" height="11" fill="#5a2c12" /></svg>
+      <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 240 130" aria-hidden="true"><rect x="0" y="0" width="240" height="130" fill="#59c7ee" /><rect x="0" y="56" width="240" height="34" fill="#1f6fd0" /><rect x="0" y="88" width="240" height="42" fill="#ffd488" /><rect x="118" y="42" width="5" height="70" fill="#ffffff" /><path d="M66 52a54 40 0 0 1 108 0z" fill="#f0406f" /><path d="M102 52a18 40 0 0 1 36 0z" fill="#ffffff" /><rect x="150" y="108" width="54" height="12" fill="#ff6a1f" rx="4" /><circle cx="206" cy="24" r="13" fill="#ffe94d" /></svg>
+      <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 240 130" aria-hidden="true"><rect x="0" y="0" width="240" height="130" fill="#2a1a6b" /><rect x="14" y="34" width="46" height="96" fill="#e02f9b" /><rect x="68" y="14" width="40" height="116" fill="#1f8fe8" /><rect x="116" y="48" width="52" height="82" fill="#ff6a1f" /><rect x="176" y="24" width="50" height="106" fill="#12b38a" /><rect x="24" y="58" width="9" height="9" fill="#ffe94d" /><rect x="24" y="78" width="9" height="9" fill="#ffe94d" /><rect x="24" y="98" width="9" height="9" fill="#ffe94d" /><rect x="42" y="58" width="9" height="9" fill="#ffe94d" /><rect x="42" y="78" width="9" height="9" fill="#ffe94d" /><rect x="42" y="98" width="9" height="9" fill="#ffe94d" /><rect x="78" y="58" width="9" height="9" fill="#ffe94d" /><rect x="78" y="78" width="9" height="9" fill="#ffe94d" /><rect x="78" y="98" width="9" height="9" fill="#ffe94d" /><rect x="94" y="58" width="9" height="9" fill="#ffe94d" /><rect x="94" y="78" width="9" height="9" fill="#ffe94d" /><rect x="94" y="98" width="9" height="9" fill="#ffe94d" /><rect x="128" y="58" width="9" height="9" fill="#ffe94d" /><rect x="128" y="78" width="9" height="9" fill="#ffe94d" /><rect x="128" y="98" width="9" height="9" fill="#ffe94d" /><rect x="148" y="58" width="9" height="9" fill="#ffe94d" /><rect x="148" y="78" width="9" height="9" fill="#ffe94d" /><rect x="148" y="98" width="9" height="9" fill="#ffe94d" /><rect x="186" y="58" width="9" height="9" fill="#ffe94d" /><rect x="186" y="78" width="9" height="9" fill="#ffe94d" /><rect x="186" y="98" width="9" height="9" fill="#ffe94d" /><rect x="206" y="58" width="9" height="9" fill="#ffe94d" /><rect x="206" y="78" width="9" height="9" fill="#ffe94d" /><rect x="206" y="98" width="9" height="9" fill="#ffe94d" /></svg>
+      <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 240 130" aria-hidden="true"><rect x="0" y="0" width="240" height="130" fill="#1fa3d8" /><rect x="0" y="0" width="240" height="24" fill="#e6372e" /><path d="M24 0h24v32a12 8 0 0 1-24 0zM72 0h24v32a12 8 0 0 1-24 0zM120 0h24v32a12 8 0 0 1-24 0zM168 0h24v32a12 8 0 0 1-24 0zM216 0h24v32a12 8 0 0 1-24 0z" fill="#fff3d6" /><circle cx="26" cy="92" r="16" fill="#ff8a00" /><circle cx="56" cy="92" r="16" fill="#ff8a00" /><circle cx="41" cy="70" r="16" fill="#ff8a00" /><circle cx="98" cy="92" r="16" fill="#7ac42b" /><circle cx="128" cy="92" r="16" fill="#7ac42b" /><circle cx="113" cy="70" r="16" fill="#7ac42b" /><circle cx="170" cy="92" r="16" fill="#e8264f" /><circle cx="200" cy="92" r="16" fill="#e8264f" /><circle cx="185" cy="70" r="16" fill="#e8264f" /><rect x="0" y="102" width="240" height="28" fill="#a85a2a" /></svg>
+      <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 240 130" aria-hidden="true"><rect x="0" y="0" width="240" height="130" fill="#7fd0f5" /><rect x="0" y="86" width="240" height="44" fill="#3dbb3a" /><rect x="32" y="62" width="4" height="60" fill="#1d7a2c" /><circle cx="23" cy="62" r="11" fill="#e6372e" /><circle cx="45" cy="62" r="11" fill="#e6372e" /><circle cx="34" cy="51" r="11" fill="#e6372e" /><circle cx="34" cy="73" r="11" fill="#e6372e" /><circle cx="34" cy="62" r="8" fill="#ffd21f" /><rect x="78" y="48" width="4" height="60" fill="#1d7a2c" /><circle cx="69" cy="48" r="11" fill="#dd38b4" /><circle cx="91" cy="48" r="11" fill="#dd38b4" /><circle cx="80" cy="37" r="11" fill="#dd38b4" /><circle cx="80" cy="59" r="11" fill="#dd38b4" /><circle cx="80" cy="48" r="8" fill="#ffd21f" /><rect x="124" y="66" width="4" height="60" fill="#1d7a2c" /><circle cx="115" cy="66" r="11" fill="#ff6a1f" /><circle cx="137" cy="66" r="11" fill="#ff6a1f" /><circle cx="126" cy="55" r="11" fill="#ff6a1f" /><circle cx="126" cy="77" r="11" fill="#ff6a1f" /><circle cx="126" cy="66" r="8" fill="#ffd21f" /><rect x="168" y="46" width="4" height="60" fill="#1d7a2c" /><circle cx="159" cy="46" r="11" fill="#6b48e6" /><circle cx="181" cy="46" r="11" fill="#6b48e6" /><circle cx="170" cy="35" r="11" fill="#6b48e6" /><circle cx="170" cy="57" r="11" fill="#6b48e6" /><circle cx="170" cy="46" r="8" fill="#ffd21f" /><rect x="210" y="64" width="4" height="60" fill="#1d7a2c" /><circle cx="201" cy="64" r="11" fill="#f0406f" /><circle cx="223" cy="64" r="11" fill="#f0406f" /><circle cx="212" cy="53" r="11" fill="#f0406f" /><circle cx="212" cy="75" r="11" fill="#f0406f" /><circle cx="212" cy="64" r="8" fill="#ffd21f" /></svg>
+      <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 240 130" aria-hidden="true"><rect x="0" y="0" width="240" height="130" fill="#8ad8ff" /><path d="M0 104q60-34 120 0t120 0v26H0z" fill="#7ac42b" /><path d="M56 14l22 28-22 34-22-34z" fill="#e6372e" /><path d="M56 14l22 28h-44z" fill="#ffd21f" /><path d="M128 28l22 28-22 34-22-34z" fill="#6b48e6" /><path d="M128 28l22 28h-44z" fill="#f0406f" /><path d="M192 10l22 28-22 34-22-34z" fill="#ff6a1f" /><path d="M192 10l22 28h-44z" fill="#12b38a" /></svg>
+      <svg preserveAspectRatio="xMidYMid slice" viewBox="0 0 240 130" aria-hidden="true"><rect x="0" y="0" width="240" height="130" fill="#0f8fb8" /><rect x="0" y="108" width="240" height="22" fill="#ffd488" /><path d="M56 38l-20-14v28z" fill="#ff6a1f" /><ellipse cx="78" cy="38" rx="28" ry="17" fill="#ff6a1f" /><rect x="74" y="22" width="8" height="32" fill="#ffffff" /><circle cx="94" cy="34" r="3" fill="#111111" /><path d="M148 56l-20-14v28z" fill="#ffd21f" /><ellipse cx="170" cy="56" rx="28" ry="17" fill="#ffd21f" /><rect x="166" y="40" width="8" height="32" fill="#e6372e" /><circle cx="186" cy="52" r="3" fill="#111111" /><path d="M70 86l-20-14v28z" fill="#f0406f" /><ellipse cx="92" cy="86" rx="28" ry="17" fill="#f0406f" /><rect x="88" y="70" width="8" height="32" fill="#ffd21f" /><circle cx="108" cy="82" r="3" fill="#111111" /><path d="M206 108q-12-20 0-38 12 20 0 38z" fill="#3dbb3a" /></svg>
+    </section>
+
+    <section class="break">
+      <div class="wrap">
+        <div>
+          <h2>Colour when you need it</h2>
+          <p class="lead">Give a reason, wait 10 seconds and get a few minutes of colour. You have 15 minutes a day unless you change it, and the site turns gray again by itself.</p>
+        </div>
+        <div class="card" id="card">
+          <strong id="cardTitle"></strong>
+          <div class="clock" id="cardClock"></div>
+          <div class="note" id="cardNote"></div>
+          <div class="bars" id="bars" aria-hidden="true"></div>
+          <div class="actions">
+            <button type="button" class="button" id="cardButton"></button>
+            <button type="button" class="button plain" id="cardStay" hidden>Stay gray</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="pause">
+      <div class="wrap">
+        <div>
+          <h2>A pause before you go back in</h2>
+          <p class="lead">From the fifth visit of the day, you see your visits so far before the site opens. Then you choose: close the tab, or continue in gray.</p>
+        </div>
+        <img src="images/pause-screen.png" width="2400" height="1800" alt="The pause screen: This is your ninth visit today, with a bar for each visit" />
+      </div>
+    </section>
+
+    <section class="more wrap">
+      <div>
+        <h3>Focus lock</h3>
+        <p class="muted">Closes colour breaks and settings for a set time. The emergency unlock takes 5 minutes.</p>
+      </div>
+      <div>
+        <h3>Dark page</h3>
+        <p class="muted">Flips a bright site to white text on black and dims its pictures.</p>
+      </div>
+      <div>
+        <h3>Slow to undo</h3>
+        <p class="muted">Removing a site or making colour easier to get takes 30 seconds to confirm.</p>
+      </div>
+    </section>
+
+    <section class="privacy wrap">
+      <h2>Nothing leaves your browser</h2>
+      <p class="lead">Your sites, settings and the last 7 days of time and visits are stored in Firefox and sent nowhere. You can clear the history in settings, and private windows are not counted.</p>
+      <a class="button" href="https://addons.mozilla.org/firefox/addon/site-grayscale-manager/">Get it for Firefox</a>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <a href="https://github.com/lucifer955/grayscale-manager">Source code</a>
+    <a href="https://github.com/lucifer955/grayscale-manager/issues">Report a problem</a>
+    <a href="https://github.com/lucifer955/grayscale-manager/blob/main/LICENSE">Mozilla Public License 2.0</a>
+  </footer>
+
+  <div class="dock away" id="dock">
+    <span id="dockText"></span>
+    <button type="button" class="button" id="dockButton"></button>
+  </div>
+  <div class="sr-only" id="announce" role="status"></div>
+
+  <script src="demo.js"></script>
+</body>
+</html>
