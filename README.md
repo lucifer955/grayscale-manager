@@ -4,7 +4,7 @@
 
 <p align="center">Keeps distracting sites gray, with short colour breaks when you need them.</p>
 
-<p align="center"><a href="https://addons.mozilla.org/firefox/addon/site-grayscale-manager/"><strong>Get it for Firefox</strong></a></p>
+<p align="center"><a href="https://addons.mozilla.org/firefox/addon/site-grayscale-manager/"><strong>Get it for Firefox</strong></a> · <a href="https://lucifer955.github.io/grayscale-manager/">Website</a></p>
 
 ![A photo site turned gray, next to the popup showing 10 minutes of colour left](store-assets/screenshot-1-always-gray.png)
 
