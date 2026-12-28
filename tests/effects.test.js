@@ -2,14 +2,25 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load, plain } = require('./load');
 
-const { DEFAULTS, buildCSS } = load(['lib/state.js', 'content/effects.js'], ['DEFAULTS', 'buildCSS']);
+const { DEFAULTS, buildCSS, graysParts } = load(['lib/state.js', 'content/effects.js'], ['DEFAULTS', 'buildCSS', 'graysParts']);
 const css = ({ site = {}, state = {}, pageIsDark = false } = {}) =>
   buildCSS({ pattern: 'a.com', dark: false, ...site }, { ...plain(DEFAULTS), ...state }, pageIsDark);
 const onBreak = { colourBreak: { pattern: 'a.com', startedAt: 0, until: Date.now() + 60000 } };
 
-test('uses the chosen gray strength', () => {
-  assert.match(css(), /rgb\(128 128 128 \/ 100%\)/);
-  assert.match(css({ state: { level: 0 } }), /rgb\(128 128 128 \/ 40%\)/);
+const LAYER = /mix-blend-mode: saturation/;
+const PAGE_FILTER = /(^|\n)html \{ filter/;
+
+test('grays the parts of a page without covering all of it', () => {
+  assert.match(css(), /img, video.*\{ filter: grayscale\(100%\)/);
+  assert.match(css({ state: { level: 0 } }), /grayscale\(40%\)/);
+  assert.doesNotMatch(css(), LAYER);
+  assert.doesNotMatch(css(), PAGE_FILTER);
+});
+
+test('grays the whole page when asked', () => {
+  assert.match(css({ state: { wholePage: true } }), LAYER);
+  assert.match(css({ state: { wholePage: true, level: 0 } }), /rgb\(128 128 128 \/ 40%\)/);
+  assert.equal(css({ state: { ...onBreak, wholePage: true } }), '');
 });
 
 test('adds nothing to a plain page during a colour break', () => {
@@ -23,10 +34,17 @@ test('flips a bright page for Dark page, but never one that is already dark', ()
 });
 
 test('dims bright pages only', () => {
-  assert.match(css({ state: { dimBright: true } }), /html \{ filter: brightness\(0\.85\)/);
-  assert.doesNotMatch(css({ state: { dimBright: true }, pageIsDark: true }), /brightness/);
+  assert.match(css({ state: { dimBright: true } }), /html::before[^}]*rgb\(0 0 0 \/ 15%\)/);
+  assert.doesNotMatch(css({ state: { dimBright: true } }), PAGE_FILTER);
+  assert.doesNotMatch(css({ state: { dimBright: true }, pageIsDark: true }), /html::before/);
 });
 
 test('blurs pictures', () => {
-  assert.match(css({ state: { blur: 8 } }), /:is\(img, video, svg image\) \{ filter: blur\(8px\)/);
+  assert.match(css({ state: { blur: 8 } }), /svg image[^{]*\{ filter: grayscale\(100%\) blur\(8px\)/);
+  assert.match(css({ site: { dark: true }, state: { blur: 8 } }), /svg image[^{]*\{ filter: brightness\(0\.8\) invert\(1\) blur\(8px\)/);
+});
+
+test('pictures on a flipped page are left to the page filter', () => {
+  assert.equal(graysParts({ pattern: 'a.com', dark: true }, plain(DEFAULTS), false), false);
+  assert.equal(graysParts({ pattern: 'a.com', dark: true }, plain(DEFAULTS), true), true);
 });

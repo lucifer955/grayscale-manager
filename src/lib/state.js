@@ -3,6 +3,7 @@
 const DEFAULTS = {
   patterns: [],          // [{ name, pattern, dark, addedAt }]
   level: 3,              // index into LEVELS
+  wholePage: false,      // cover the page instead of graying each part of it
   blur: 0,               // picture blur in px
   dimBright: false,
   breakMinutes: 5,

@@ -9,6 +9,7 @@ const UNDO_TIME = MINUTE;        // a site added by mistake can be removed at on
 
 const OPTION_CHECKS = {
   level: value => Number.isInteger(value) && value >= 0 && value < LEVELS.length,
+  wholePage: value => typeof value === 'boolean',
   blur: value => Number.isFinite(value) && value >= 0 && value <= 20,
   dimBright: value => typeof value === 'boolean',
   breakMinutes: value => Number.isInteger(value) && value >= 1 && value <= 30,
@@ -23,6 +24,7 @@ const OPTION_CHECKS = {
 // Changes that make colour easier to get have to wait.
 const LOOSENS = {
   level: (from, to) => to < from,
+  wholePage: (from, to) => from && !to,
   breakMinutes: (from, to) => to > from,
   breaksPerDay: (from, to) => to > from,
   breakWait: (from, to) => from && !to,

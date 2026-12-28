@@ -22,6 +22,9 @@ function apply() {
     if (style.textContent !== css) style.textContent = css;
   }
 
+  if (css && !pauseHost && graysParts(site, state, pageIsDark)) startRecolouring(LEVELS[state.level] / 100, css, state.blur);
+  else stopRecolouring();
+
   // Go gray on time even if the background script is slow to wake up.
   clearTimeout(breakTimer);
   if (isBreakFor(state, site)) breakTimer = setTimeout(apply, state.colourBreak.until - Date.now() + 50);

@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "Grayscale Manager",
   "description": "Keeps distracting sites gray, with short colour breaks when you need them.",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "permissions": [
     "storage",
     "tabs",
@@ -60,6 +60,7 @@
         "lib/sites.js",
         "lib/format.js",
         "content/effects.js",
+        "content/recolour.js",
         "content/dark-page.js",
         "content/pause-screen.js",
         "content/time-tracking.js",

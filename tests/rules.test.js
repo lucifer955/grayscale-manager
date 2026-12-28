@@ -99,3 +99,13 @@ test('refuses unknown settings and values out of range', () => {
     assert.throws(() => ACTIONS.setOption(state, { key, value }, NOON), /not valid/);
   }
 });
+
+test('going back from whole page gray has to wait, turning it on does not', () => {
+  const state = stateWithSite();
+  ACTIONS.setOption(state, { key: 'wholePage', value: true }, NOON);
+  assert.equal(state.wholePage, true);
+  ACTIONS.setOption(state, { key: 'wholePage', value: false }, NOON);
+  assert.equal(state.wholePage, true);
+  ACTIONS.confirmChange(state, {}, NOON + 30 * SECOND);
+  assert.equal(state.wholePage, false);
+});
