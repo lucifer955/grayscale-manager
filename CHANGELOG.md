@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
-- Split the code into smaller files under `src/` and added tests. Nothing changes for people using it.
+## 2.2.0
+- Gray sites scroll faster. Pictures and controls are now grayed one by one, and the page's own colours are changed to gray once, instead of through a layer over the page. A few spots can keep their colour.
+- Added a Gray the whole page setting for sites where some colour is left. Turning it off waits 30 seconds.
+- Dim bright pages no longer slows down scrolling. It leaves open dialogs and fullscreen videos as they are.
+- Fixed Blur pictures doing nothing on sites with Dark page on.
+- Split the code into smaller files under `src/` and added tests.
 
 ## 2.1.1
 - Gray pages scroll faster. The colour is now removed by a light layer over the page instead of a filter on all of it.

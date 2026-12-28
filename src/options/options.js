@@ -4,7 +4,7 @@ const PRESETS = [
   ['X', 'x.com'], ['Reddit', 'reddit.com']
 ];
 const SELECTS = ['blur', 'breakMinutes', 'breaksPerDay', 'pauseFromVisit', 'lockMinutes'];
-const CHECKBOXES = ['dimBright', 'breakWait', 'breakReason', 'pauseEnabled'];
+const CHECKBOXES = ['wholePage', 'dimBright', 'breakWait', 'breakReason', 'pauseEnabled'];
 
 let state = null;
 let stats = {};
@@ -126,6 +126,7 @@ function describeChange(change) {
   if (change.type === 'removeSite') return { title: `Remove ${change.pattern}?`, text: 'It will open in full colour again.', go: 'Remove' };
   const titles = {
     level: 'Make sites less gray?',
+    wholePage: 'Stop graying the whole page?',
     breakMinutes: `Make colour breaks ${change.value} minutes long?`,
     breaksPerDay: `Allow ${change.value} colour breaks a day?`,
     breakWait: 'Stop waiting before colour breaks?',
