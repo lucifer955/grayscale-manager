@@ -1,0 +1,42 @@
+# Push a tag like v2.2.0 to build that version and create a GitHub release
+# with the ZIP for addons.mozilla.org and the notes from CHANGELOG.md.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check that the tag matches the version and is on main
+        run: |
+          version=$(node -p "require('./src/manifest.json').version")
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::The tag is $TAG but src/manifest.json says $version."
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "::error::$TAG is not on main. Merge it first."
+            exit 1
+          fi
+      - name: Take the notes from the changelog
+        run: node .github/release-notes.js "${TAG#v}" > "$RUNNER_TEMP/notes.md"
+      - run: npm test
+      - run: npm run lint
+      - run: npm run build
+      - name: Create the release
+        run: gh release create "$TAG" artifacts/*.zip --verify-tag --title "Grayscale Manager ${TAG#v}" --notes-file "$RUNNER_TEMP/notes.md"
