@@ -14,3 +14,16 @@ Bug reports and ideas are welcome as issues. This is maintained in spare time, s
 Changes that add dependencies, send data anywhere or make colour easier to get on impulse are unlikely to be accepted.
 
 Contributions are released under the [Mozilla Public License 2.0](LICENSE).
+
+## Making a release
+
+1. In a pull request, set the new version in `src/manifest.json` and give it a section in `CHANGELOG.md`.
+2. After merging, tag `main` with the same version:
+
+   ```sh
+   git switch main && git pull
+   git tag v2.2.0 && git push origin v2.2.0
+   ```
+
+3. GitHub runs the tests and creates a [release](https://github.com/lucifer955/grayscale-manager/releases) with the ZIP and the notes.
+4. Upload that ZIP to addons.mozilla.org and paste in the notes.
