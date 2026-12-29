@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.0
+- Dark page scrolls faster. The page's colours are turned dark once, instead of flipping the whole page on every frame.
+- With Dark page on, photos behind text keep their look, and light background patterns are left out so the text stays readable.
+- Large background photos now turn gray too.
+- Fixed colours fading more than they should with How gray set to Soft, Half or Most.
+
 ## 2.2.0
 - Gray sites now scroll faster. Pictures, buttons and page colours are turned gray one by one, instead of through a layer over the whole page. A few spots can keep their colour.
 - New setting: Gray the whole page. Turn it on if a site still shows some colour. Scrolling can be slower with it on, and turning it off takes 30 seconds to confirm.

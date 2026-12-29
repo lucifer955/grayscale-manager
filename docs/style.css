@@ -10,8 +10,10 @@
 
 * { box-sizing: border-box; min-width: 0; }
 [hidden] { display: none !important; }
-html { background: var(--bg); transition: filter 0.6s; }
-html.gray { filter: grayscale(1); }
+html { background: var(--bg); }
+html.gray { --yellow: #cfcfcf; }
+svg, img, .bars i { transition: filter 0.6s; }
+.gray :is(svg, img, .bars i) { filter: grayscale(1); }
 body { margin: 0; color: var(--ink); font: 18px/1.5 system-ui, sans-serif; }
 .wrap { width: min(1160px, 100% - 48px); margin-inline: auto; }
 a { color: inherit; text-underline-offset: 3px; }
@@ -41,7 +43,7 @@ p { max-width: 56ch; }
   text-decoration: none;
   cursor: pointer;
 }
-.button.yellow { background: var(--yellow); color: #111; }
+.button.yellow { background: var(--yellow); color: #111; transition: background-color 0.6s; }
 .button.white { background: #fff; color: #111; }
 
 /* Things that only work with JavaScript stay out of the way until it runs. */
@@ -128,7 +130,7 @@ footer { display: flex; flex-wrap: wrap; gap: 8px 28px; padding-block: 32px 112p
   line-height: 1.25;
   font-variant-numeric: tabular-nums;
   transform: translateX(-50%);
-  transition: transform 0.3s, visibility 0.3s;
+  transition: transform 0.3s, visibility 0.3s, background-color 0.6s;
 }
 .dock .button { min-height: 46px; padding-inline: 18px; background: #111; color: #fff; }
 .dock.away, [data-mode="colour"] .dock { visibility: hidden; transform: translate(-50%, 140%); }
@@ -150,5 +152,5 @@ footer { display: flex; flex-wrap: wrap; gap: 8px 28px; padding-block: 32px 112p
   .dock { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html, .dock { transition: none; }
+  svg, img, .bars i, .button.yellow, .dock { transition: none; }
 }

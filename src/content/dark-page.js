@@ -1,18 +1,12 @@
 // Finds out whether a page is already dark.
 
-function parseColour(value) {
-  const parts = (value.match(/[\d.]+/g) || []).map(Number);
-  if (parts.length < 3 || !value.startsWith('rgb')) return null;
-  return { light: 0.2126 * parts[0] + 0.7152 * parts[1] + 0.0722 * parts[2], alpha: parts[3] ?? 1 };
-}
-
 // Looks at what is really behind the page in a few places. Pages that are
 // already dark must not be flipped, or they would turn white.
 function detectDarkPage() {
   if (!document.body || pauseHost) return pageIsDark;
   const lightBehind = element => {
-    const colour = parseColour(getComputedStyle(element).backgroundColor);
-    return colour && colour.alpha > 0.5 ? colour.light : null;
+    const colour = readColour(originalColour(getComputedStyle(element).backgroundColor));
+    return colour && colour.alpha > 0.5 ? lightness(colour.rgb) * 255 : null;
   };
   const points = [[0.5, 0.15], [0.5, 0.5], [0.5, 0.85], [0.1, 0.5], [0.9, 0.5]];
   let dark = 0;

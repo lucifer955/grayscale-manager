@@ -1,78 +1,130 @@
-// Turns the page's own colours gray, once for each element, so nothing has to be
-// worked out again while scrolling. Pictures and controls get a filter from effects.js.
-//
-// Every element with colour gets a mark, and one rule per mark holds the gray versions.
-// Taking the rules away brings all the colours back.
+// Changes the page's own colours once per element, for gray and for Dark page.
 
 const MARK = 'data-grayscale';
 const RULES_ID = 'grayscale-site-colours';
-const FRAME_BUDGET = 5;      // ms of work in one frame
-const FIRST_BUDGET = 40;     // ms for the first look, to keep colour from flashing
+const FRAME_BUDGET = 5; // ms
+const FIRST_BUDGET = 40; // ms
 const BATCH = 120;
 const RESCAN_GAP = 1000;
-// Lets movement on the page carry on while colours jump to their final value.
 const KEEP_MOVING = 'transform, translate, scale, rotate, opacity, visibility, width, height, min-width, min-height, max-width, '
   + 'max-height, top, right, bottom, left, margin, padding, flex-basis, flex-grow, grid-template-rows, grid-template-columns, clip-path';
 const READING_CSS = `[${READING}], [${READING}]::before, [${READING}]::after { transition-property: ${KEEP_MOVING} !important; }`;
 const SIDES = ['top', 'right', 'bottom', 'left'];
 
-// strength is 0 to 1. Gives the text back unchanged if there is no colour in it.
-function grayColour(text, strength) {
+function readColour(text) {
   const [, name, inside] = text.match(/^([a-z]+)\((.*)\)$/) || [];
-  if (!name) return text;
+  if (!name) return null;
   const [main, slash] = inside.split('/');
   const parts = main.trim().split(/[\s,]+/);
-  const number = part => (part === 'none' ? 0 : parseFloat(part));
-  const keep = 1 - strength;
-  const round = value => +value.toFixed(4);
+  const space = name === 'color' ? parts.shift() : name;
+  const [x, y, z, a] = parts.map(part => (part === 'none' ? 0 : parseFloat(part)));
+  const alpha = slash ? parseFloat(slash) || 0 : a ?? 1;
+  if (space.startsWith('xyz')) return null;
+  if (name === 'rgb' || name === 'rgba') return { rgb: [x / 255, y / 255, z / 255], alpha };
+  if (name === 'color') return { rgb: [x, y, z], alpha };
 
-  if (name === 'rgb' || name === 'rgba') {
-    const [r, g, b, a] = parts.map(number);
-    const alpha = slash ? slash.trim() : a ?? 1;
-    if (Number(alpha) === 0 || Math.max(r, g, b) - Math.min(r, g, b) < 4) return text;
-    const light = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    return `rgb(${[r, g, b].map(value => Math.round(light + (value - light) * keep)).join(' ')} / ${alpha})`;
-  }
-
-  const end = slash ? ` / ${slash.trim()})` : ')';
-  if (name === 'oklch' || name === 'lch') {
-    if (number(parts[1]) < (name === 'lch' ? 1 : 0.004)) return text;
-    return `${name}(${parts[0]} ${round(number(parts[1]) * keep)} ${parts[2]}${end}`;
-  }
-  if (name === 'oklab' || name === 'lab') {
-    if (Math.hypot(number(parts[1]), number(parts[2])) < (name === 'lab' ? 1 : 0.004)) return text;
-    return `${name}(${parts[0]} ${round(number(parts[1]) * keep)} ${round(number(parts[2]) * keep)}${end}`;
-  }
-  if (name === 'color' && !parts[0].startsWith('xyz')) {
-    const [r, g, b] = parts.slice(1).map(number);
-    if (Math.max(r, g, b) - Math.min(r, g, b) < 0.015) return text;
-    const light = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    return `color(${parts[0]} ${[r, g, b].map(value => round(light + (value - light) * keep)).join(' ')}${end}`;
-  }
-  return text;
+  const polar = name === 'oklch' || name === 'lch';
+  const angle = z * Math.PI / 180;
+  const [p, q] = polar ? [y * Math.cos(angle), y * Math.sin(angle)] : [y, z];
+  let linear;
+  if (name === 'oklab' || name === 'oklch') {
+    const l = (x + 0.3963377774 * p + 0.2158037573 * q) ** 3;
+    const m = (x - 0.1055613458 * p - 0.0638541728 * q) ** 3;
+    const s = (x - 0.0894841775 * p - 1.291485548 * q) ** 3;
+    linear = [
+      4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+      -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+      -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s
+    ];
+  } else if (name === 'lab' || name === 'lch') {
+    const fy = (x + 16) / 116;
+    const cube = f => (f > 6 / 29 ? f ** 3 : (f - 4 / 29) * 108 / 841);
+    const [X, Y, Z] = [0.96422 * cube(fy + p / 500), cube(fy), 0.82521 * cube(fy - q / 200)];
+    linear = [
+      3.1338561 * X - 1.6168667 * Y - 0.4906146 * Z,
+      -0.9787684 * X + 1.9161415 * Y + 0.033454 * Z,
+      0.0719453 * X - 0.2289914 * Y + 1.4052427 * Z
+    ];
+  } else return null;
+  const rgb = linear.map(value => {
+    const v = Math.min(1, Math.max(0, value));
+    return v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055;
+  });
+  return { rgb, alpha };
 }
 
-// The same for values with colours inside them, like shadows and gradients.
-function grayColours(text, strength) {
-  return text.replace(/\b(?:rgba?|oklch|oklab|lch|lab|color)\([^()]*\)/g, colour => grayColour(colour, strength));
+const lightness = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+// Children inherit changed colours. This keeps them from being changed twice.
+const originals = new Map();
+const changed = [new Map(), new Map()];
+
+const originalColour = text => originals.get(text) ?? text;
+
+function changeColour(text, gray, flip) {
+  const own = originalColour(text);
+  const known = changed[Number(flip)];
+  if (known.has(own)) return known.get(own);
+  let result = own;
+  const colour = readColour(own);
+  const hasColour = colour && Math.max(...colour.rgb) - Math.min(...colour.rgb) > 0.015;
+  if (colour && colour.alpha > 0 && (flip || (gray && hasColour))) {
+    const rgb = flip ? colour.rgb.map(value => 1 - value) : colour.rgb;
+    const light = lightness(rgb);
+    const values = rgb.map(value => +Math.min(1, Math.max(0, value + (light - value) * gray)).toFixed(4));
+    result = `color(srgb ${values.join(' ')}${colour.alpha < 1 ? ` / ${+colour.alpha.toFixed(4)}` : ''})`;
+    if (!originals.has(result)) originals.set(result, own);
+  }
+  known.set(own, result);
+  return result;
 }
 
-// The declarations that take the colour out of one element or pseudo-element.
-function grayDeclarations(style, strength, isLeaf) {
+function changeColours(text, gray, flip) {
+  return text.replace(/\b(?:rgba?|oklch|oklab|lch|lab|color)\([^()]*\)/g, colour => changeColour(colour, gray, flip));
+}
+
+function forgetColours() {
+  originals.clear();
+  changed.forEach(known => known.clear());
+}
+
+const isClear = colour => { const read = readColour(colour); return Boolean(read) && read.alpha === 0; };
+const parentOf = element => element.parentElement || (element.parentNode && element.parentNode.host) || null;
+
+const photoAreas = new WeakSet();
+
+function photoDeclarations(style, gray, dim) {
+  const layers = [];
+  if (dim) layers.push([`rgb(0 0 0 / ${+(1 - PICTURE_BRIGHTNESS).toFixed(2)})`, 'normal']);
+  if (gray) layers.push([`rgb(128 128 128 / ${gray})`, 'saturation']);
+  if (!layers.length) return '';
+  const before = { image: layers.map(([colour]) => `linear-gradient(${colour}, ${colour})`), 'blend-mode': layers.map(([, mode]) => mode) };
+  const same = { size: 'auto', position: '0% 0%', repeat: 'repeat', origin: 'border-box', clip: 'border-box', attachment: 'scroll' };
+  for (const [name, value] of Object.entries(same)) before[name] = layers.map(() => value);
+  return Object.entries(before)
+    .map(([name, values]) => `background-${name}: ${[...values, style.getPropertyValue(`background-${name}`)].join(', ')} !important;`)
+    .join('');
+}
+
+function newDeclarations(style, { gray, flip, dim, filters, isLeaf, isPage }) {
   const picture = style.backgroundImage;
-  // A picture set in CSS needs a filter. That is only safe without children, because a
-  // filter changes where fixed children are placed.
-  if (isLeaf && picture.includes('url(')) {
-    return `filter: ${style.filter === 'none' ? '' : `${style.filter} `}grayscale(${strength}) !important;`;
+  const hasPicture = picture.includes('url(');
+  // A filter on an element with children would move its fixed children.
+  if (isLeaf && hasPicture) {
+    const own = style.filter === 'none' ? [] : [style.filter];
+    return filters.control.length ? `filter: ${[...own, ...filters.control].join(' ')} !important;` : '';
   }
   let css = '';
   const add = (name, value) => {
-    const gray = grayColours(value, strength);
-    if (gray !== value) css += `${name}: ${gray} !important;`;
+    const next = changeColours(value, gray, flip);
+    if (next !== value) css += `${name}: ${next} !important;`;
   };
   add('color', style.color);
+  if (style.webkitTextFillColor && style.webkitTextFillColor !== style.color) add('-webkit-text-fill-color', style.webkitTextFillColor);
   add('background-color', style.backgroundColor);
-  if (picture !== 'none') add('background-image', picture);
+  if (flip && hasPicture && (isPage || !/^no-repeat\b/.test(style.backgroundRepeat))) css += 'background-image: none !important;';
+  else if (hasPicture && style.backgroundSize === 'cover') css += photoDeclarations(style, gray, dim);
+  else if (picture !== 'none') add('background-image', picture);
   if (style.boxShadow !== 'none') add('box-shadow', style.boxShadow);
   if (style.textShadow !== 'none') add('text-shadow', style.textShadow);
   if (style.textDecorationLine !== 'none') add('text-decoration-color', style.textDecorationColor);
@@ -82,18 +134,24 @@ function grayDeclarations(style, strength, isLeaf) {
   return css;
 }
 
-let recolouring = null;      // { strength, css, blur } while it is on
-const marks = new Map();     // declarations -> mark
+function windowDeclaration(style) {
+  const bare = one => isClear(one.backgroundColor) && one.backgroundImage === 'none';
+  if (!bare(style) || (document.body && !bare(getComputedStyle(document.body)))) return '';
+  return `background-color: ${changeColour('rgb(255, 255, 255)', 0, true)} !important;`;
+}
+
+let recolouring = null;
+const marks = new Map();
 const markRules = [];
-const colourRoots = new Map(); // the document and its shadow roots -> their style element
-let toLookAt = new Map();    // element -> what to look at: 'one' or 'all' inside it too
+const colourRoots = new Map();
+let toLookAt = new Map();
 let lookList = [];
 let lookIndex = 0;
 let lookFrame = 0;
 let nextBudget = FRAME_BUDGET;
 let lastRescan = 0;
 let rescanTimer = null;
-const withoutShadow = new Set(); // custom elements that may get a shadow root later
+const withoutShadow = new Set();
 let shadowTimer = null;
 let shadowTries = 0;
 
@@ -118,14 +176,12 @@ function markFor(declarations) {
 function addColourRules(root) {
   const style = document.createElement('style');
   style.id = RULES_ID;
-  // Page styles do not reach into shadow roots, so those need the filters too.
   style.textContent = [root === document ? '' : recolouring.css, READING_CSS, ...markRules].join('\n');
   (root === document ? document.head || document.documentElement : root).append(style);
   colourRoots.set(root, style);
 }
 
 function openShadow(element) {
-  // Firefox lets extensions see closed shadow roots as well.
   const root = element.openOrClosedShadowRoot || element.shadowRoot;
   if (!root) {
     withoutShadow.add(element);
@@ -153,7 +209,6 @@ function lookAt(element, how) {
   if (!lookFrame) lookFrame = requestAnimationFrame(lookNow);
 }
 
-// Page-wide changes can come in bursts, so they are looked at once a second at most.
 function rescanSoon() {
   if (rescanTimer) return;
   rescanTimer = setTimeout(() => {
@@ -180,16 +235,21 @@ function insideQueued(element) {
   return false;
 }
 
-// Lists the elements to look at. Anything inside a filtered part is gray already.
+function partAround(element) {
+  const slot = element.openOrClosedAssignedSlot || element.assignedSlot;
+  return (element.parentElement && element.parentElement.closest(PARTS)) || (slot && slot.closest(PARTS));
+}
+
 function fillLookList() {
   lookList = [];
   lookIndex = 0;
   for (const [element, how] of toLookAt) {
     if (!element.isConnected || insideQueued(element)) continue;
-    if (element.parentElement && element.parentElement.closest(PARTS)) continue;
+    if (partAround(element)) continue;
     const skipped = new Set();
     for (const one of how === 'all' ? [element, ...element.querySelectorAll('*')] : [element]) {
-      if (skipped.has(one.parentElement)) skipped.add(one);
+      const slot = one.openOrClosedAssignedSlot || one.assignedSlot;
+      if (skipped.has(one.parentElement) || (slot && slot.closest(PARTS))) skipped.add(one);
       else {
         if (one.matches(PARTS)) skipped.add(one);
         lookList.push(one);
@@ -200,12 +260,14 @@ function fillLookList() {
 }
 
 function recolourBatch(batch) {
-  const { strength, blur } = recolouring;
+  const { gray, flip, dim, blur, filters } = recolouring;
   const elements = batch.filter(element => element.isConnected && !/^(head|style|script|link|meta|title|br|template|noscript)$/.test(element.localName));
   if (!elements.length) return;
   const settleStyles = () => getComputedStyle(elements[0]).color;
 
-  // Let the page start its own animations first, then read the final colours without our gray.
+  if (flip && elements.includes(document.body) && !elements.includes(document.documentElement)) elements.unshift(document.documentElement);
+
+  // Page animations have to start before the marks are touched, or they are lost.
   settleStyles();
   elements.forEach(element => {
     element.setAttribute(READING, '');
@@ -214,17 +276,35 @@ function recolourBatch(batch) {
   const found = elements.map(element => {
     const style = getComputedStyle(element);
     if (element.matches(PARTS)) {
-      // Keep a filter the page set itself, like the blur over a spoiler.
-      if (style.filter === 'none') return null;
-      return [`filter: ${style.filter} grayscale(${strength})${blur ? ` blur(${blur}px)` : ''} !important;`, '', ''];
+      let css = '';
+      // Needed even if it looks unchanged: the parent may change in this same batch.
+      if ((flip || gray < 1) && !element.matches('img, video, canvas, iframe')) css += `color: ${originalColour(style.color)} !important;`;
+      if (style.filter !== 'none') {
+        const ours = element.matches(PICTURES) ? filters.picture : filters.control;
+        const blurs = blur && element.matches('img, video') ? [`blur(${blur}px)`] : [];
+        css += `filter: ${[style.filter, ...ours, ...blurs].join(' ')} !important;`;
+      }
+      return css ? [css, '', ''] : null;
     }
-    const declarations = [grayDeclarations(style, strength, !element.childElementCount && !element.firstChild)];
+
+    const isPage = element === document.documentElement || element === document.body;
+    const onPhoto = photoAreas.has(parentOf(element))
+      || (!isPage && style.backgroundSize === 'cover' && style.backgroundImage.includes('url('));
+    if (onPhoto) photoAreas.add(element);
+    else photoAreas.delete(element);
+    const how = { gray, dim, flip: flip && !onPhoto, filters: onPhoto ? filters.onPhoto : filters, isPage };
+
+    const isLeaf = !element.childElementCount && !element.firstChild && !isPage;
+    const declarations = [newDeclarations(style, { ...how, isLeaf })];
+    if (flip && onPhoto && !declarations[0].startsWith('color:')) {
+      declarations[0] = `color: ${changeColour(style.color, gray, false)} !important;${declarations[0]}`;
+    }
+    if (flip && element === document.documentElement) declarations[0] += windowDeclaration(style);
     for (const pseudo of ['::before', '::after']) {
       const pseudoStyle = getComputedStyle(element, pseudo);
-      declarations.push(/^(none|normal)$/.test(pseudoStyle.content) ? '' : grayDeclarations(pseudoStyle, strength, true));
+      declarations.push(/^(none|normal)$/.test(pseudoStyle.content) ? '' : newDeclarations(pseudoStyle, { ...how, isLeaf: true }));
     }
-    // The element's own filter covers its pseudo-elements.
-    if (declarations[0].startsWith('filter')) return [declarations[0], '', ''];
+    if (/(^|;)filter:/.test(declarations[0])) return [declarations[0], '', ''];
     return declarations.some(Boolean) ? declarations : null;
   });
   found.forEach((declarations, index) => {
@@ -263,7 +343,6 @@ const colourObserver = typeof MutationObserver === 'undefined' ? null : new Muta
     if (type === 'childList') {
       for (const node of addedNodes) {
         if (node.nodeType !== Node.ELEMENT_NODE || node.id === RULES_ID || node.id === STYLE_ID) continue;
-        // New page styles can change the colour of anything.
         if (node.localName === 'style' || node.localName === 'link') rescanSoon();
         else {
           shadowTries = 0;
@@ -286,7 +365,6 @@ function onStylesLoaded(event) {
   if (event.target.localName === 'link') rescanSoon();
 }
 
-// Links and rows often change colour under the pointer.
 function onHover(event) {
   const element = event.target;
   if (element.nodeType !== Node.ELEMENT_NODE) return;
@@ -295,10 +373,12 @@ function onHover(event) {
   if (link) lookAt(link, 'one');
 }
 
-function startRecolouring(strength, css, blur) {
-  if (recolouring && recolouring.strength === strength && recolouring.css === css) return;
+function startRecolouring(effects, css) {
+  const { gray, flip, blur } = effects;
+  if (recolouring && recolouring.gray === gray && recolouring.flip === flip && recolouring.css === css) return;
   stopRecolouring();
-  recolouring = { strength, css, blur };
+  const filters = { ...partFilters(effects), onPhoto: partFilters({ ...effects, flip: false }) };
+  recolouring = { gray, flip, dim: effects.dimPictures, blur, filters, css };
   shadowTries = 0;
   addColourRules(document);
   watchColours(document);
@@ -324,6 +404,7 @@ function stopRecolouring() {
   lookIndex = 0;
   toLookAt = new Map();
   withoutShadow.clear();
+  forgetColours();
   marks.clear();
   markRules.length = 0;
   colourRoots.forEach(style => style.remove());

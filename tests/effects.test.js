@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { load, plain } = require('./load');
 
-const { DEFAULTS, buildCSS, graysParts } = load(['lib/state.js', 'content/effects.js'], ['DEFAULTS', 'buildCSS', 'graysParts']);
+const { DEFAULTS, buildCSS, pageEffects, recolours } = load(['lib/state.js', 'content/effects.js'], ['DEFAULTS', 'buildCSS', 'pageEffects', 'recolours']);
 const css = ({ site = {}, state = {}, pageIsDark = false } = {}) =>
   buildCSS({ pattern: 'a.com', dark: false, ...site }, { ...plain(DEFAULTS), ...state }, pageIsDark);
 const onBreak = { colourBreak: { pattern: 'a.com', startedAt: 0, until: Date.now() + 60000 } };
@@ -29,7 +29,7 @@ test('adds nothing to a plain page during a colour break', () => {
 });
 
 test('flips a bright page for Dark page, but never one that is already dark', () => {
-  assert.match(css({ site: { dark: true } }), /html \{ filter: invert\(1\) grayscale\(100%\)/);
+  assert.match(css({ site: { dark: true } }), /button[^{]*\{ filter: invert\(1\) grayscale\(100%\)/);
   assert.doesNotMatch(css({ site: { dark: true }, pageIsDark: true }), /invert/);
 });
 
@@ -41,10 +41,18 @@ test('dims bright pages only', () => {
 
 test('blurs pictures', () => {
   assert.match(css({ state: { blur: 8 } }), /svg image[^{]*\{ filter: grayscale\(100%\) blur\(8px\)/);
-  assert.match(css({ site: { dark: true }, state: { blur: 8 } }), /svg image[^{]*\{ filter: brightness\(0\.8\) invert\(1\) blur\(8px\)/);
+  assert.match(css({ site: { dark: true }, state: { blur: 8 } }), /svg image[^{]*\{ filter: brightness\(0\.8\) grayscale\(100%\) blur\(8px\)/);
 });
 
-test('pictures on a flipped page are left to the page filter', () => {
-  assert.equal(graysParts({ pattern: 'a.com', dark: true }, plain(DEFAULTS), false), false);
-  assert.equal(graysParts({ pattern: 'a.com', dark: true }, plain(DEFAULTS), true), true);
+test('Dark page recolours instead of filtering the page', () => {
+  const effects = (site, state = {}, dark = false) =>
+    pageEffects({ pattern: 'a.com', ...site }, { ...plain(DEFAULTS), ...state }, dark);
+  assert.equal(effects({ dark: true }).flip, true);
+  assert.equal(effects({ dark: true }, {}, true).flip, false);
+  assert.equal(effects({ dark: true }, onBreak).gray, 0);
+  assert.equal(recolours(effects({ dark: true }, onBreak)), true);
+  assert.equal(recolours(effects({ dark: false }, onBreak)), false);
+  assert.equal(recolours(effects({ dark: false }, { wholePage: true })), false);
+  assert.doesNotMatch(css({ site: { dark: true } }), PAGE_FILTER);
+  assert.doesNotMatch(css({ site: { dark: true }, state: onBreak }), PAGE_FILTER);
 });
