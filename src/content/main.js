@@ -8,6 +8,7 @@ function apply() {
   if (!state) return;
   const site = findSite(state.patterns, window.location.href);
   followSite(site ? site.pattern : null);
+  const effects = site && !pauseHost ? pageEffects(site, state, pageIsDark) : null;
   const css = pauseHost ? PAUSED_CSS : site ? buildCSS(site, state, pageIsDark) : '';
   let style = document.getElementById(STYLE_ID);
 
@@ -22,7 +23,7 @@ function apply() {
     if (style.textContent !== css) style.textContent = css;
   }
 
-  if (css && !pauseHost && graysParts(site, state, pageIsDark)) startRecolouring(LEVELS[state.level] / 100, css, state.blur);
+  if (effects && recolours(effects)) startRecolouring(effects, css);
   else stopRecolouring();
 
   // Go gray on time even if the background script is slow to wake up.
